@@ -6,7 +6,7 @@ Binary patch for `mtkbtsvc.exe`, the MediaTek Bluetooth service `MTKBTSVC`. The 
 
 This is an unofficial fix, not made or endorsed by MediaTek. No MediaTek files are included: the script changes a copy of the file that is already on your computer.
 
-> **Status: early.** Checked in an emulator and in one live run of about 45 seconds on one laptop, where a Bluetooth mouse stayed connected. Long uptime, Bluetooth audio and sleep have not been tested yet.
+> **Status: early.** Checked in an emulator and installed on one laptop on 23 December 2026, with the first 8 minutes measured. Afterwards a Bluetooth device was connected as before. A restart, long uptime, Bluetooth audio and sleep have not been tested yet.
 
 > [!WARNING]
 > **An update can undo this patch.** Windows Update, a Bluetooth driver update or your laptop maker's update tool can replace the file or point the service back at MediaTek's own file. The leak then comes back without any message. After every such update, [run the check again](#check-your-computer-first).
@@ -160,7 +160,20 @@ The rows come from three separate runs on 22 and 23 December 2026, so they do no
 - Two other reports counted the handles by type and found almost only events, as here: [96,002 of 96,088](https://github.com/marloncodess/claude-overclock) and [16,856 of 16,944](https://github.com/delebash/just-core/blob/main/docs/plans/2026-11-07-family-release.md).
 - The effect on speed and battery life was not measured.
 
-### Latest test: still leaking
+### With the patch installed
+
+Version 0.2.0, installed on 23 December 2026 on the same laptop with about 370 running processes:
+
+| Time since the service started | Handles |
+|---|---|
+| 1.3 minutes, with 500 program starts in between | 115 |
+| 2.3 minutes | 115 |
+| 4.6 minutes | 115 |
+| 8 minutes | 113 |
+
+The count no longer grows.
+
+### Original file, latest test: still leaking
 
 Tested on 23 December 2026 on Windows 11 build 26300.10251, driver 1.1045.0.559, right after a restart:
 
@@ -208,7 +221,7 @@ uv run --with pefile --with unicorn verify/emulate.py C:\Windows\System32\mtkbts
 
 ## Known issues and limits
 
-- Not tested yet: long uptime with the patch, Bluetooth audio, sleep and hibernation.
+- Not tested yet: a restart and long uptime with the patch, Bluetooth audio, sleep and hibernation.
 - If the service already holds hundreds of thousands of handles, restart Windows before you install or roll back. Both restart the service, and one [report](https://github.com/mayhem58008/mtkbtsvc-zombie-process-leak) warns that this can freeze Windows for minutes.
 - The patch breaks the file's digital signature. Windows still starts it by default, but Smart App Control, an application control policy or security software may block it.
 - An update can undo the patch, see the warning at the top.
