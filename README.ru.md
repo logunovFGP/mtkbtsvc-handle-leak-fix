@@ -25,6 +25,8 @@
 Get-Process | Sort-Object HandleCount -Descending | Select-Object -First 5 Name, Id, HandleCount
 ```
 
+Подробнее, тест за минуту и отличия от других утечек: [SYMPTOMS.md](SYMPTOMS.md) (на английском).
+
 ## На каких компьютерах это встречается
 
 Служба входит в драйвер Bluetooth, поэтому утечка не привязана к одной марке ноутбуков.
