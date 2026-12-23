@@ -6,7 +6,7 @@ Binary patch for `mtkbtsvc.exe`, the MediaTek Bluetooth service `MTKBTSVC`. The 
 
 This is an unofficial fix, not made or endorsed by MediaTek. No MediaTek files are included: the script changes a copy of the file that is already on your computer.
 
-> **Status: early.** Checked in an emulator and installed on one laptop on 23 December 2026, with the first 8 minutes measured. Afterwards a Bluetooth device was connected as before. The patch survives a Windows restart, and Bluetooth audio works. Long uptime and sleep have not been tested yet.
+> **Status: early.** Checked in an emulator and installed on one laptop on 23 December 2026, with the first 8 minutes measured. Afterwards a Bluetooth device was connected as before. The patch survives a Windows restart, and Bluetooth audio works. Long uptime and longer sleep have not been tested yet.
 
 > [!WARNING]
 > **An update can undo this patch.** Windows Update, a Bluetooth driver update or your laptop maker's update tool can replace the file or point the service back at MediaTek's own file. The leak then comes back without any message. After every such update, [run the check again](#check-your-computer-first).
@@ -223,7 +223,8 @@ uv run --with pefile --with unicorn verify/emulate.py C:\Windows\System32\mtkbts
 
 - Windows restart with the patch, tested on 23 December 2026: the service started from the patched file and the handle count did not grow, 117 handles 2 minutes after its start and 113 after 5 minutes.
 - Bluetooth audio with the patch, tested on 23 December 2026: Galaxy Buds2 played music in stereo (AAC, 48 kHz) and reconnected several times. The service stayed at 113 handles, and Windows logged no Bluetooth or audio errors.
-- Not tested yet: long uptime with the patch, calls with a Bluetooth microphone, sleep and hibernation.
+- Short sleep with the patch, tested on 24 December 2026: after 11 seconds of Modern Standby the service kept running with 113 to 115 handles, and the earbuds were connected. That is too short to say anything about a night of sleep.
+- Not tested yet: long uptime with the patch, calls with a Bluetooth microphone, longer sleep and hibernation.
 - If the service already holds hundreds of thousands of handles, restart Windows before you install or roll back. Both restart the service, and one [report](https://github.com/mayhem58008/mtkbtsvc-zombie-process-leak) warns that this can freeze Windows for minutes.
 - The patch breaks the file's digital signature. Windows still starts it by default, but Smart App Control, an application control policy or security software may block it.
 - An update can undo the patch, see the warning at the top.
