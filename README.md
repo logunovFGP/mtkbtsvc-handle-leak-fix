@@ -160,6 +160,20 @@ The rows come from three separate runs on 22 and 23 December 2026, so they do no
 - Two other reports counted the handles by type and found almost only events, as here: [96,002 of 96,088](https://github.com/marloncodess/claude-overclock) and [16,856 of 16,944](https://github.com/delebash/just-core/blob/main/docs/plans/2026-11-07-family-release.md).
 - The effect on speed and battery life was not measured.
 
+### Latest test: still leaking
+
+Tested on 23 December 2026 on Windows 11 build 26300.10251, driver 1.1045.0.559, right after a restart:
+
+| Time since the service started | Handles |
+|---|---|
+| 2.8 minutes | 5,181 |
+| 4.0 minutes | 5,828 |
+| 6.2 minutes | 7,762 |
+| 8.8 minutes | 8,606 |
+| Growth in the last 50 seconds | +223 |
+
+Before the restart Windows Update had installed `Acer Incorporated Extension Driver Update (1.2.112.0)`. It does not contain the Bluetooth driver: `mtkbtsvc.exe` kept the same version and SHA-256, so the patch still fits.
+
 ## The patch
 
 The key and the event from service start are still valid, so there is no need to open them again. Seven bytes at file offset `0x97C` make the code load the existing event and jump straight to `ResetEvent`:
