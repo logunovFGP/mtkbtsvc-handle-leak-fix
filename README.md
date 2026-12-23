@@ -8,6 +8,42 @@ This is an unofficial fix, not made or endorsed by MediaTek. No MediaTek files a
 
 > **Status: early.** Checked in an emulator and in one live run of about 45 seconds on one laptop, where a Bluetooth mouse stayed connected. Long uptime, Bluetooth audio and sleep have not been tested yet.
 
+> [!WARNING]
+> **An update can undo this patch.** Windows Update, a Bluetooth driver update or your laptop maker's update tool can replace the file or point the service back at MediaTek's own file. The leak then comes back without any message. After every such update, [run the check again](#check-your-computer-first).
+
+## Symptoms
+
+- `mtkbtsvc.exe` holds tens of thousands to millions of handles. To see it, open Task Manager, Details, right-click a column header, Select columns, Handles.
+- The total number of handles (Task Manager, Performance, CPU) grows until you restart Windows or the service.
+- The nonpaged pool grows (Task Manager, Performance, Memory).
+- The computer gets slow or stutters, for example after waking up. Owners report this; it was not measured here.
+- The process looks harmless in the process list, with about 1 MB of memory.
+
+This shows the five processes with the most handles:
+
+```powershell
+Get-Process | Sort-Object HandleCount -Descending | Select-Object -First 5 Name, Id, HandleCount
+```
+
+## Affected computers
+
+The service belongs to the Bluetooth driver, so the leak is not limited to one laptop brand.
+
+| Computer | Adapter and driver | Handles in `mtkbtsvc.exe` | Source |
+|---|---|---|---|
+| **Acer Nitro 16 AN16-41** | RZ616 (MT7922), 1.1045.0.559 | 892,811 after 77 hours | [Measured here](#measurements), patch written and tested on it |
+| **Acer Nitro V 15 ANV15-41** | MT7921, 1.1044.0.556 | 699,266 | [mtkbtsvc-zombie-process-leak](https://github.com/mayhem58008/mtkbtsvc-zombie-process-leak) (Russian) |
+| **Acer Nitro V 15 ANV15-51** | MT7921, driver not stated | About 7,000 per hour | [Complaint to Acer Brazil](https://www.reclameaqui.com.br/acer-brasil/notebook-nitro-anv15-51-servicos-da-acer-com-vazamento-de-handles-e-o-controle-das-ventoinhas-depende-deles_KlyBy8u4Ep7acFNi/) (Portuguese) |
+| **Lenovo ThinkBook 16p 2025, AMD** | not stated | 16,711,680, the most that one Windows process can hold | [Lenovo forum](https://club.lenovo.com.cn/thread-9569070-1-1.html) (Chinese) |
+| Lenovo, model not stated | Lenovo's own driver | More than 2.39 million. Ending the process took the whole system from over 3 million to 170,000 | [PCBeta forum](https://bbs.pcbeta.com/forum.php?mod=viewthread&tid=2070315) (Chinese) |
+| HP laptop, model not stated | factory system | 1.28 million | [LINUX DO forum](https://linux.do/t/topic/2483013) (Chinese) |
+| **Desktop, MSI MAG B550 TOMAHAWK MAX WIFI** | RZ616, 1.1044.0.556 | 1,393,486 | [just-core notes](https://github.com/delebash/just-core/blob/main/docs/plans/2026-11-07-family-release.md) |
+| PC with an RZ608 adapter | RZ608 (MT7921), 1.1044.0.556 | 464,317, up to 760,000 per hour | [claude-overclock](https://github.com/marloncodess/claude-overclock) |
+
+The patch has been tried only on the first one. Driver 1.1044.0.556 has not been checked and may contain a different file, so let the check decide. If your computer is missing, [open an issue](https://github.com/logunovFGP/mtkbtsvc-handle-leak-fix/issues) with the output of the check.
+
+**Try a newer driver first.** MediaTek's [1.1147 series](https://www.elevenforum.com/t/drivers-amd-mediatek-wifi-bluetooth.11384/page-7) is newer than every driver in this table. No public measurement was found that shows whether it fixes the leak. If your computer maker offers it, install it and watch the handle count. An official fix is better than this patch.
+
 ## Supported file
 
 The patch works **only** with this exact file. The script compares the SHA-256 and refuses everything else, even if a single byte differs.
@@ -20,7 +56,7 @@ The patch works **only** with this exact file. The script compares the SHA-256 a
 | Original SHA-256 | `75D6F6BD28C23137B5D960DEF5578069578526344A351118639D4DE377FE5C75` |
 | Patched SHA-256 | `A064293E610D6F781334FFC25F8882B59D91430CD86D45785534BAD20C7EB3A0` |
 
-The file version alone is not enough: other drivers may carry a different file with the same number. Only the hash counts.
+The file version alone is not enough. [Another `mtkbtsvc.exe`](https://github.com/Adversarial-Detection-Engineering/ofndb/blob/main/data/generated/mtkbtsvc.exe.json) is known with the same version 1.0.0.2 and a different SHA-256, which starts with `c0001ac0`. Only the hash counts.
 
 Written and tested on: Acer Nitro 16 AN16-41, RZ616 Bluetooth adapter (`USB\VID_0489&PID_E0E4`), Windows 11 26H2 build 26300.10251, x64.
 
@@ -39,6 +75,10 @@ powershell -ExecutionPolicy Bypass -File .\Fix-MtkbtsvcHandleLeak.ps1
 | `SUPPORTED, not patched` | Exactly the file this patch was written for |
 | `NOT SUPPORTED, do not patch` | Another version. The script exits with code 1 and will refuse to install |
 | `PATCHED` | The patched copy is in use |
+| `PATCH OVERWRITTEN by an update, this file is SUPPORTED` | An update brought back the same MediaTek file. Install again |
+| `PATCH OVERWRITTEN by an update, the new file is NOT SUPPORTED` | An update brought a new MediaTek file. The patch cannot be used with it. Run the rollback script to clear the mark, then watch the handle count to see whether MediaTek fixed the leak |
+| `PATCHED, but an update replaced the original file` | The patched copy of the old version is still in use. Run the rollback script, then check again |
+| `FILE MISSING` | The service points to a file that is gone, for example because the patch folder was deleted. Run the rollback script |
 
 `Handles` in the same report shows the leak. The patched service held about 120 on the test laptop; tens of thousands means a leak.
 
@@ -48,7 +88,12 @@ In PowerShell opened as administrator. Bluetooth devices may drop out for a mome
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\Fix-MtkbtsvcHandleLeak.ps1 -Action Install
-powershell -ExecutionPolicy Bypass -File .\Fix-MtkbtsvcHandleLeak.ps1 -Action Uninstall
+```
+
+To undo it:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\Rollback-MtkbtsvcHandleLeak.ps1
 ```
 
 `Install` does the following:
@@ -59,7 +104,7 @@ powershell -ExecutionPolicy Bypass -File .\Fix-MtkbtsvcHandleLeak.ps1 -Action Un
 4. Marks the service, so that you, an administrator or an AI agent can find out where the file came from:
 
 ```text
-PATCHED, not the vendor's original file: handle leak fix v0.1.0. Source and rollback: https://github.com/logunovFGP/mtkbtsvc-handle-leak-fix
+PATCHED, not the vendor's original file: handle leak fix v0.2.0. Source and rollback: https://github.com/logunovFGP/mtkbtsvc-handle-leak-fix
 ```
 
 The mark is the service description, visible in `services.msc`. `patch-info.json` next to the patched file keeps the hashes, the original path and the original description. To list marked services:
@@ -67,6 +112,15 @@ The mark is the service description, visible in `services.msc`. `patch-info.json
 ```powershell
 Get-CimInstance Win32_Service | Where-Object Description -like 'PATCHED*' | Format-List Name, Description, PathName
 ```
+
+[`Rollback-MtkbtsvcHandleLeak.ps1`](Rollback-MtkbtsvcHandleLeak.ps1) does the following:
+
+- Restores the original path and description that `Install` saved, then restarts the service.
+- If `patch-info.json` is lost or damaged, finds MediaTek's original file by its SHA-256.
+- If an update has already replaced the patch, keeps the updated path and only restores the description.
+- Does nothing to a service that is not patched.
+
+Roll back before you install a Bluetooth driver update yourself.
 
 ## The bug
 
@@ -79,13 +133,30 @@ ResetEvent(watch->event);
 RegNotifyChangeKeyValue(watch->key, TRUE, 5, watch->event, TRUE);
 ```
 
-This is a reconstruction from the machine code, not MediaTek's source. Something writes to `HKLM` all the time, so the service leaks all the time. On the test laptop every process start cost two handles.
+This is a reconstruction from the machine code, not MediaTek's source. Something writes to `HKLM` all the time, so the service leaks all the time. How fast depends on what else runs on the computer.
 
-| Test laptop | Handles |
+## Measurements
+
+Handles held by the original service on the Nitro 16 AN16-41:
+
+| Time since the service started | Handles |
 |---|---|
-| Original, 77 hours after boot | 893,000 |
-| Original, 45 seconds after a restart | 347 and growing |
-| Patched, 46 seconds after a restart | 115 |
+| 45 seconds | 347 |
+| 8 minutes | 2,640 |
+| 1 hour 9 minutes | 15,917 |
+| 2 hours 44 minutes | 52,213 |
+| 3 hours | 57,951 |
+| 76.9 hours | 892,811 |
+| Average per hour over 76.9 hours | about 11,600 |
+| **Patched, 46 seconds** | **115** |
+
+The rows come from three separate runs on 22 and 23 December 2026, so they do not form one curve.
+
+- After 76.9 hours Windows held 992,942 event objects, which took 121 MB of nonpaged pool. `mtkbtsvc.exe` alone had 892,294 handles at that moment.
+- Starting 1,500 short processes in 37 seconds added 3,036 handles, two per process. The trigger is the registry change, not the process itself: on [another PC](https://github.com/marloncodess/claude-overclock) 439 process starts added none.
+- In a quiet minute the service gained about 50 handles, one to four at a time.
+- Two other reports counted the handles by type and found almost only events, as here: [96,002 of 96,088](https://github.com/marloncodess/claude-overclock) and [16,856 of 16,944](https://github.com/delebash/just-core/blob/main/docs/plans/2026-11-07-family-release.md).
+- The effect on speed and battery life was not measured.
 
 ## The patch
 
@@ -119,20 +190,26 @@ Get-FileHash .\patched\mtkbtsvc.exe
 uv run --with pefile --with unicorn verify/emulate.py C:\Windows\System32\mtkbtsvc.exe .\patched\mtkbtsvc.exe
 ```
 
-## Limits
+## Known issues and limits
 
+- Not tested yet: long uptime with the patch, Bluetooth audio, sleep and hibernation.
+- If the service already holds hundreds of thousands of handles, restart Windows before you install or roll back. Both restart the service, and one [report](https://github.com/mayhem58008/mtkbtsvc-zombie-process-leak) warns that this can freeze Windows for minutes.
 - The patch breaks the file's digital signature. Windows still starts it by default, but Smart App Control, an application control policy or security software may block it.
-- A Bluetooth driver update can point the service back at a new original. Run the check again after updates.
+- An update can undo the patch, see the warning at the top.
 - Provided without warranty. Do not redistribute the patched `.exe`, it is MediaTek's.
 
 ## Related
 
-- [mtkbtsvc-zombie-process-leak](https://github.com/mayhem58008/mtkbtsvc-zombie-process-leak): reports a leak in the same service with driver 1.1044.0.556 on an MT7921 adapter. It slows the leak down by turning off a scheduled task, or stops it by disabling the service.
+- Every report found so far is linked in [Affected computers](#affected-computers). No statement from MediaTek was found.
+- [mtkbtsvc-zombie-process-leak](https://github.com/mayhem58008/mtkbtsvc-zombie-process-leak) slows the leak down by turning off a scheduled task, or stops it by disabling the service. It describes the leaked handles as process handles; here they are events.
+- [claude-overclock](https://github.com/marloncodess/claude-overclock) can restart the service on a schedule.
 - [acer-service-handle-leak-fix](https://github.com/logunovFGP/acer-service-handle-leak-fix): a similar leak in two Acer services, found on the same laptop.
 
 ## Search terms
 
-mtkbtsvc.exe high handle count, mtkbtsvc handle leak, MTKBTSVC memory leak, MediaTek Bluetooth service handle leak, MediaTek Bluetooth nonpaged pool, RZ616 Bluetooth handle leak, MT7922 Bluetooth handle leak, MT7921 Bluetooth handle leak, hundreds of thousands of event handles, millions of handles Windows 11, утечка дескрипторов mtkbtsvc, утечка хендлов MediaTek Bluetooth, mtkbtsvc.exe 句柄泄漏, mtkbtsvc.exe 句柄溢出.
+mtkbtsvc.exe high handle count, mtkbtsvc.exe memory leak, mtkbtsvc handle leak, what is mtkbtsvc.exe, MTKBTSVC memory leak, MediaTek Bluetooth service handle leak, MediaTek Bluetooth nonpaged pool, RZ616 Bluetooth handle leak, RZ608 Bluetooth handle leak, MT7922 Bluetooth handle leak, MT7921 Bluetooth handle leak, MediaTek Bluetooth driver 1.1044.0.556 leak, MediaTek Bluetooth driver 1.1045.0.559 leak, hundreds of thousands of event handles, millions of handles Windows 11, RAM full but no process uses it, Lenovo ThinkBook 16p handle leak, HP laptop mtkbtsvc, Acer Nitro V 15 mtkbtsvc.
+
+Утечка дескрипторов mtkbtsvc, утечка хендлов MediaTek Bluetooth. Vazamento de handles mtkbtsvc.exe, serviço Bluetooth MediaTek. mtkbtsvc.exe 句柄泄漏, mtkbtsvc.exe 句柄溢出, 联发科 蓝牙 句柄数 过高. mtkbtsvc 핸들 누수.
 
 ## License
 
