@@ -11,6 +11,24 @@ This is an unofficial fix, not made or endorsed by MediaTek. No MediaTek files a
 > [!WARNING]
 > **An update can undo this patch.** Windows Update, a Bluetooth driver update or your laptop maker's update tool can replace the file or point the service back at MediaTek's own file. The leak then comes back without any message. After every such update, [run the check again](#check-your-computer-first).
 
+## Contents
+
+- [Symptoms](#symptoms)
+- [Affected computers](#affected-computers)
+- [Supported file](#supported-file)
+- [Check your computer first](#check-your-computer-first)
+- [Install and roll back](#install-and-roll-back)
+- [The bug](#the-bug)
+- [Measurements](#measurements)
+  - [With the patch installed](#with-the-patch-installed)
+  - [Original file, latest test: still leaking](#original-file-latest-test-still-leaking)
+- [The patch](#the-patch)
+- [Verify it yourself](#verify-it-yourself)
+- [Known issues and limits](#known-issues-and-limits)
+- [Related](#related)
+- [Search terms](#search-terms)
+- [License](#license)
+
 ## Symptoms
 
 - `mtkbtsvc.exe` holds tens of thousands to millions of handles. To see it, open Task Manager, Details, right-click a column header, Select columns, Handles.
