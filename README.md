@@ -20,6 +20,15 @@ After a few days it can hold close to a million. They take up memory, and owners
 
 This free patch stops the leak. It is unofficial and not made by MediaTek.
 
+## Contents
+
+- [Do you have this problem?](#do-you-have-this-problem)
+- [Fix it](#fix-it)
+- [If Check says that the patch does not fit](#if-check-says-that-the-patch-does-not-fit)
+- [Is it safe?](#is-it-safe)
+- [Which computers have it?](#which-computers-have-it)
+- [More](#more)
+
 ## Do you have this problem?
 
 1. Open Task Manager with `Ctrl+Shift+Esc` and go to **Details**.
