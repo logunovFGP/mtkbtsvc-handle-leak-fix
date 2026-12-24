@@ -58,3 +58,5 @@ defaults:
       description: "Почему служба MediaTek Bluetooth теряет хендл события после каждого изменения реестра, замеры за 77 часов, список компьютеров, SHA-256 и патч из семи байт."
       twin: /technical/
       twin_lang: en
+  - scope: {path: google32924a5af68eebb2.html} # proof of ownership for Google Search Console, not a page
+    values: {sitemap: false}
