@@ -6,7 +6,7 @@ Binary patch for `mtkbtsvc.exe`, the MediaTek Bluetooth service `MTKBTSVC`. The 
 
 This is an unofficial fix, not made or endorsed by MediaTek. No MediaTek files are included: the script changes a copy of the file that is already on your computer.
 
-> **Status: early.** Checked in an emulator and installed on one laptop on 23 December 2026, with the first 8 minutes measured. Afterwards a Bluetooth device was connected as before. The patch survives a Windows restart, and Bluetooth audio works. It also ran for 13 hours, including a night of sleep, without leaking. Several days of uptime have not been tested yet.
+> **Status: early.** Checked in an emulator and installed on one laptop on 23 December 2026, and measured there. Afterwards a Bluetooth device was connected as before. The patch survives a Windows restart, and Bluetooth audio works. It also ran for 13 hours, including a night of sleep, without leaking. Several days of uptime have not been tested yet.
 
 > [!WARNING]
 > **An update can undo this patch.** Windows Update, a Bluetooth driver update or your laptop maker's update tool can replace the file or point the service back at MediaTek's own file. The leak then comes back without any message. After every such update, [run the check again](#check-your-computer-first).
@@ -172,6 +172,16 @@ Version 0.2.0, installed on 23 December 2026 on the same laptop with about 370 r
 | 8 minutes | 113 |
 
 The count no longer grows.
+
+One run of 13 hours, after the Windows restart on 23 December 2026. The laptop slept for 8 hours 36 minutes of it, between the last two rows:
+
+| Time since the service started | Handles |
+|---|---|
+| 2 minutes | 117 |
+| 26 minutes | 115 |
+| 1 hour 43 minutes | 115 |
+| 2 hours 2 minutes | 115 |
+| 13 hours 2 minutes, after a night of sleep | 115 |
 
 ### Original file, latest test: still leaking
 
