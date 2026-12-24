@@ -1,0 +1,60 @@
+title: "mtkbtsvc.exe fix"
+version: "0.2.0"
+repo: mtkbtsvc-handle-leak-fix
+other: acer-service-handle-leak-fix
+other_name: {"en": "Fix for the Acer services", "ru": "Исправление служб Acer"}
+url: https://logunovfgp.github.io
+baseurl: /mtkbtsvc-handle-leak-fix
+plugins: [jekyll-sitemap]
+# The scripts come only from GitHub Releases, so that there is one place to download them.
+exclude: ["*.ps1", "*.cmd", LICENSE, verify]
+meter:
+  - {name: "mtkbtsvc.exe", age: "3", handles: "57,951", level: warm}
+  - {name: "mtkbtsvc.exe", age: "77", handles: "892,811", level: hot}
+  - {name: "mtkbtsvc.exe", age: "ok", handles: "115", level: ok}
+defaults:
+  - scope: {path: "README.md"}
+    values:
+      layout: default
+      permalink: /
+      lang: en
+      title: "mtkbtsvc.exe: high handle count and memory leak, free fix"
+      description: "mtkbtsvc.exe, the MediaTek Bluetooth service, leaks handles, takes up memory and can slow the PC down. How to check it in Task Manager and a free fix with rollback. RZ616, RZ608, MT7922, MT7921, Windows 11 and 10."
+      twin: /ru/
+      twin_lang: ru
+      home: true
+  - scope: {path: "README.ru.md"}
+    values:
+      layout: default
+      permalink: /ru/
+      lang: ru
+      title: "mtkbtsvc.exe: утечка памяти и миллионы дескрипторов, исправление"
+      description: "Служба MediaTek Bluetooth mtkbtsvc.exe копит дескрипторы и занимает память, компьютер может тормозить. Как проверить в Диспетчере задач и бесплатное исправление с откатом. RZ616, RZ608, MT7922, MT7921."
+      twin: /
+      twin_lang: en
+      home: true
+  - scope: {path: "SYMPTOMS.md"}
+    values:
+      layout: default
+      permalink: /symptoms/
+      lang: en
+      title: "What is mtkbtsvc.exe? Symptoms of its handle leak and a one-minute test"
+      description: "What mtkbtsvc.exe is, how to recognize its handle leak, a one-minute PowerShell test, and how to tell it from other memory leaks on Windows."
+  - scope: {path: "TECHNICAL.md"}
+    values:
+      layout: default
+      permalink: /technical/
+      lang: en
+      title: "mtkbtsvc.exe handle leak: cause, measurements and binary patch"
+      description: "Why the MediaTek Bluetooth service leaks an event handle after every registry change, measurements over 77 hours, affected computers, SHA-256 values and the seven-byte patch."
+      twin: /ru/technical/
+      twin_lang: ru
+  - scope: {path: "TECHNICAL.ru.md"}
+    values:
+      layout: default
+      permalink: /ru/technical/
+      lang: ru
+      title: "Утечка хендлов в mtkbtsvc.exe: причина, замеры и патч"
+      description: "Почему служба MediaTek Bluetooth теряет хендл события после каждого изменения реестра, замеры за 77 часов, список компьютеров, SHA-256 и патч из семи байт."
+      twin: /technical/
+      twin_lang: en

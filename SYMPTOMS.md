@@ -34,7 +34,7 @@ Get-Process mtkbtsvc | Select-Object Name, HandleCount
 
 The leak is there if the count is in the thousands and keeps going up. On the test laptop it grew by about 50 in a quiet minute and by 3,036 while 1,500 short programs were started.
 
-Then [check your computer](README.md#easy-install) with a double-click, or with the [check script](README.md#check-your-computer-first). It tells you whether the patch fits your file.
+Then [check your computer](README.md#fix-it) with a double-click, or with the [check script](TECHNICAL.md#check-with-commands). It tells you whether the patch fits your file.
 
 ## Is it something else?
 
@@ -65,4 +65,4 @@ Then [check your computer](README.md#easy-install) with a double-click, or with 
 
 ## Where this comes from
 
-The reports are linked in [Affected computers](README.md#affected-computers), the numbers from the test laptop are in [Measurements](README.md#measurements).
+The reports are linked in [Affected computers](TECHNICAL.md#affected-computers), the numbers from the test laptop are in [Measurements](TECHNICAL.md#measurements).
